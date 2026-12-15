@@ -1,0 +1,18 @@
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+body {
+  margin: 0;
+  background: #fff;
+  color: #858585;
+  font-family: Inter, sans-serif;
+}
+#root {
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+}
+
