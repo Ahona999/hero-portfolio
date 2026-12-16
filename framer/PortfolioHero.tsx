@@ -56,8 +56,8 @@ function variables(p: HeroProps, family: string): React.CSSProperties {
   return {
     minHeight: p.fullHeight === false ? undefined : "100svh",
     "--ah-font": [p.font?.trim(), family, "sans-serif"].filter(Boolean).join(", "),
-    "--ah-wing": 'url("' + assetRoot(p.assetBase) + '/assets/widgets/butterfly-2.png")',
-    "--ah-background": p.background ?? "#ffffff",
+    "--ah-wing": 'url("' + assetRoot(p.assetBase) + '/assets/widgets/butterfly-2.png?v=alpha1")',
+    "--ah-background": p.background && !/^#(?:fff|ffffff)$/i.test(p.background) ? p.background : "transparent",
     "--ah-ink": p.ink ?? "#171717",
     "--ah-bodyColor": p.bodyColor ?? "#858585",
     "--ah-navColor": p.navColor ?? "#222222",
@@ -240,7 +240,7 @@ function InteractiveWord({ base, name, children, active, select }: WordProps) {
             <span className="track">Aperture</span>
           </a>
         ) : (
-          <img style={{ rotate: `${objects[name]}deg` }} src={`${base}/assets/widgets/${name}.png`} alt="" />
+          <img style={{ rotate: `${objects[name]}deg` }} src={`${base}/assets/widgets/${name}.png?v=alpha1`} alt="" />
         )}
       </span>
     </span>
@@ -266,7 +266,7 @@ function Butterfly({ active, select }: ButterflyProps) {
       <span className="wing left" />
       <span className="wing right" />
       <span className="body" />
-      <svg viewBox="0 0 132 72" aria-hidden="true">
+      <svg viewBox="-5 -6 142 84" aria-hidden="true">
         <path id={arc} d="M 11,66 A 55,55 0 0,1 121,66" fill="none" />
         <text><textPath href={"#" + arc} startOffset="50%" textAnchor="middle">There's always a silver lining.</textPath></text>
       </svg>
@@ -278,6 +278,12 @@ type Contacts = { email?: string; linkedin?: string; x?: string }
 
 function ContactPopover({ email, linkedin, x }: Contacts) {
   const id = useId()
+  // React 18 forwards native attributes, React 19 expects DOM property names.
+  const legacy = parseInt(React.version, 10) < 19
+  const targetProps = legacy ? { popovertarget: id } : { popoverTarget: id }
+  const closeProps = legacy
+    ? { ...targetProps, popovertargetaction: 'hide' }
+    : { ...targetProps, popoverTargetAction: 'hide' as const }
   const trigger = useRef<HTMLButtonElement>(null)
   const options = [
     { label: 'Drop me an email', href: email && `mailto:${email}`, path: 'M3 5h18v14H3z M3 6l9 7 9-7' },
@@ -312,14 +318,14 @@ function ContactPopover({ email, linkedin, x }: Contacts) {
 
   return (
     <>
-      <button type="button" className="contact-trigger" ref={trigger} {...{ popovertarget: id }}
+      <button type="button" className="contact-trigger" ref={trigger} {...targetProps}
         onClick={position}>
         Say hello
       </button>
       <div id={id} className="contact-panel" {...{ popover: 'auto' }} role="dialog" aria-labelledby={id + '-title'}
         ref={panelRef}>
         <button type="button" className="contact-close" aria-label="Close contact options"
-          {...{ popovertarget: id, popovertargetaction: 'hide' }} onClick={() => trigger.current?.focus()}>
+          {...closeProps} onClick={() => trigger.current?.focus()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
         <h2 id={id + '-title'}>Hey, you! <span>👋</span></h2>
@@ -389,22 +395,26 @@ export default function PortfolioHero(props: HeroProps) {
     return () => audio.current?.stop()
   }, [active, enabled])
 
-  // Keep the anchor fixed and reuse the existing clearance above its line.
+  // Clamp only the overlay, leaving its anchor and all text in place.
   useBrowserLayoutEffect(() => {
-    if (!active || active === 'butterfly') return
-    const button = root.current?.querySelector<HTMLElement>('.word[aria-pressed=true]')
-    const main = button?.closest('.ah-copy')
-    if (!button || !main) return
-    const top = button.parentElement!.offsetTop
-    const earlier = Array.from(main.querySelectorAll<HTMLElement>('header, p > span'))
-      .filter(node => node.offsetTop + node.offsetHeight <= top + 1)
-    const bottom = Math.max(...earlier.map(node => node.offsetTop + node.offsetHeight))
-    const lift = Math.max(0, bottom - top + 68)
-    for (const node of earlier) node.style.translate = `0 -${lift}px`
-    return () => {
-      for (const node of earlier) node.style.removeProperty('translate')
+    if (!active) return
+    const overlay = root.current?.querySelector<HTMLElement | SVGSVGElement>(
+      '.butterfly[aria-pressed=true] svg, .widget[aria-hidden=false]'
+    )
+    if (!overlay) return
+    const anchor = overlay.parentElement!
+    const position = () => {
+      const rect = anchor.getBoundingClientRect()
+      const center = rect.left + rect.width / 2
+      const margin = overlay.clientWidth / 2 + 8
+      const x = Math.max(margin, Math.min(center, document.documentElement.clientWidth - margin))
+      overlay.style.setProperty('--shift', (x - center) + 'px')
+      overlay.classList.toggle('below', rect.top < overlay.clientHeight + 10)
     }
-  }, [active, props])
+    position()
+    window.addEventListener('scroll', position, true)
+    return () => window.removeEventListener('scroll', position, true)
+  }, [active])
 
   useEffect(() => {
     const dismiss = () => select(null)
@@ -495,6 +505,7 @@ const styles = `
   display: grid;
   align-items: center;
   width: 100%;
+  overflow-x: clip;
   grid-template-columns: minmax(0, 1fr);
   background: var(--ah-background);
   color: var(--ah-bodyColor);
@@ -505,12 +516,11 @@ const styles = `
 }
 .ahona-ph * { box-sizing: content-box; }
 .ahona-ph :is(header, h1, p, footer, button) { margin: 0; padding: 0; font-family: inherit; }
-.ahona-ph :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .ahona-ph .ah-copy {
   position: relative;
   width: min(var(--ah-maxWidth), 88%);
   margin: auto;
-  padding: var(--ah-top) 0 var(--ah-bottom);
+  padding: max(88px, var(--ah-top)) 0 var(--ah-bottom);
   font-size: clamp(19px, 4.9vw, var(--ah-size));
   font-weight: var(--ah-weight);
   letter-spacing: -.025em;
@@ -530,9 +540,7 @@ const styles = `
   text-wrap: balance;
 }
 .ahona-ph p > span { display: inline-block; }
-@media (prefers-reduced-motion: no-preference) {
-  .ahona-ph header, .ahona-ph p > span { transition: translate 180ms cubic-bezier(.16, 1, .3, 1); }
-}
+
 .ahona-ph .phrase { white-space: nowrap; }
 .ahona-ph .computer { --accent: var(--ah-computer); --end: var(--ah-computerEnd); }
 .ahona-ph .robotics { --accent: var(--ah-robotics); --end: var(--ah-roboticsEnd); }
@@ -560,7 +568,6 @@ const styles = `
   animation: ahonaPH_shimmer 2s ease-in-out infinite alternate;
 }
 @keyframes ahonaPH_shimmer { to { background-position: 100% 0; } }
-.ahona-ph .word:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .ahona-ph footer {
   display: flex;
   gap: clamp(9px, 2vw, 20px);
@@ -592,7 +599,7 @@ const styles = `
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* The source contains a printed checkerboard. Trace each wing separately. */
+/* Animate each wing separately. */
 .ahona-ph .butterfly > span {
   position: absolute;
   inset: 0;
@@ -617,10 +624,12 @@ const styles = `
 }
 .ahona-ph .butterfly svg {
   position: absolute;
-  width: 132px;
+  width: 142px;
+  height: auto;
+  overflow: visible;
   left: 50%;
   bottom: 72%;
-  translate: -50% 0;
+  translate: calc(-50% + var(--shift, 0px)) 0;
   pointer-events: none;
   font: 500 11px var(--ah-font);
   letter-spacing: .02em;
@@ -630,6 +639,12 @@ const styles = `
 }
 .ahona-ph .butterfly[aria-pressed=true] svg { opacity: 1; }
 
+.ahona-ph :is(a, button) { -webkit-tap-highlight-color: transparent; }
+.ahona-ph :is(a, button):focus:not(:focus-visible) { outline: none; }
+.ahona-ph :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.ahona-ph .butterfly[aria-pressed=true], .ahona-ph .keyword:has(.word[aria-pressed=true]) { z-index: 2; }
+.ahona-ph .widget.below, .ahona-ph .butterfly svg.below { top: 100%; bottom: auto; }
+.ahona-ph .widget.below { padding: 5px 0 0; }
 .ahona-ph .keyword { position: relative; display: inline-block; }
 .ahona-ph .widget {
   position: absolute;
@@ -640,7 +655,7 @@ const styles = `
   padding-bottom: 5px;
   display: grid;
   place-items: center;
-  translate: -50% 0;
+  translate: calc(-50% + var(--shift, 0px)) 0;
   transform: translateY(5px) scale(.85);
   opacity: 0;
   visibility: hidden;

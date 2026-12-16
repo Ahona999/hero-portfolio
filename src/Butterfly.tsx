@@ -18,7 +18,7 @@ export default function Butterfly({ active, select }: Props) {
       <span className="wing left" />
       <span className="wing right" />
       <span className="body" />
-      <svg viewBox="0 0 132 72" aria-hidden="true">
+      <svg viewBox="-5 -6 142 84" aria-hidden="true">
         <path id="silver-arc" d="M 11,66 A 55,55 0 0,1 121,66" fill="none" />
         <text><textPath href="#silver-arc" startOffset="50%" textAnchor="middle">There's always a silver lining</textPath></text>
       </svg>

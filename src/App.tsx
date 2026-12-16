@@ -39,25 +39,30 @@ export default function App() {
     return () => audio.current?.stop()
   }, [active, enabled])
 
-  // Keep the anchor fixed and reuse the existing clearance above its line.
+  // Clamp only the overlay, leaving its anchor and all text in place.
   useLayoutEffect(() => {
-    if (!active || active === 'butterfly') return
-    const button = document.querySelector<HTMLElement>('.word[aria-pressed=true]')
-    const main = button?.closest('main')
-    if (!button || !main) return
-    const top = button.parentElement!.offsetTop
-    const earlier = Array.from(main.querySelectorAll<HTMLElement>('header, p > span'))
-      .filter(node => node.offsetTop + node.offsetHeight <= top + 1)
-    const bottom = Math.max(...earlier.map(node => node.offsetTop + node.offsetHeight))
-    const lift = Math.max(0, bottom - top + 68)
-    for (const node of earlier) node.style.translate = `0 -${lift}px`
-    return () => {
-      for (const node of earlier) node.style.removeProperty('translate')
+    if (!active) return
+    const overlay = document?.querySelector<HTMLElement | SVGSVGElement>(
+      '.butterfly[aria-pressed=true] svg, .widget[aria-hidden=false]'
+    )
+    if (!overlay) return
+    const anchor = overlay.parentElement!
+    const position = () => {
+      const rect = anchor.getBoundingClientRect()
+      const center = rect.left + rect.width / 2
+      const margin = overlay.clientWidth / 2 + 8
+      const x = Math.max(margin, Math.min(center, document.documentElement.clientWidth - margin))
+      overlay.style.setProperty('--shift', (x - center) + 'px')
+      overlay.classList.toggle('below', rect.top < overlay.clientHeight + 10)
     }
+    position()
+    window.addEventListener('scroll', position, true)
+    return () => window.removeEventListener('scroll', position, true)
   }, [active])
+
   for (const name of Object.keys(objects)) {
     if (name === 'music') continue
-    preload(`/assets/widgets/${name}.png`, { as: 'image' })
+    preload(`/assets/widgets/${name}.png?v=alpha1`, { as: 'image' })
   }
 
   useEffect(() => {

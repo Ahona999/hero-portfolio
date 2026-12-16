@@ -35,7 +35,7 @@ export default function InteractiveWord({ name, children, active, select }: Prop
             <span className="track">Aperture</span>
           </a>
         ) : (
-          <img style={{ rotate: `${objects[name]}deg` }} src={`/assets/widgets/${name}.png`} alt="" />
+          <img style={{ rotate: `${objects[name]}deg` }} src={`/assets/widgets/${name}.png?v=alpha1`} alt="" />
         )}
       </span>
     </span>
