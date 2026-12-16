@@ -1,8 +1,9 @@
-﻿import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { preload } from 'react-dom'
 import InteractiveWord from './InteractiveWord'
 import { objects, type Widget } from './widgets'
 import Butterfly from './Butterfly'
+import ContactPopover from './ContactPopover'
 import { HeroAudio } from './HeroAudio'
 import './App.css'
 
@@ -90,7 +91,11 @@ export default function App() {
       <p>{copy('Currently exploring')} <span className="phrase">{word('robotics', 'robotics')},</span> {copy('human–AI interaction, electronics and')} <span className="phrase">{word('code', 'creative coding')}.</span></p>
       <p>{copy('Outside work, I read about psychoanalysis and metacognition, love')} <span className="phrase">{word('chinese-food', 'Chinese food')},</span> <span className="phrase">listen to {word('music', 'music')}</span> {copy('and spend time with my')} <span className="phrase">dog, {word('dog', 'Simba')}.</span></p>
       <footer>
-        <span>Selected work</span> · <span>Résumé</span> · <span>Say hello</span>
+        <a href={import.meta.env.VITE_WORK_URL || undefined}>Selected work</a> · <a href={import.meta.env.VITE_RESUME_URL || undefined}>Résumé</a> · <ContactPopover
+          email={import.meta.env.VITE_CONTACT_EMAIL}
+          linkedin={import.meta.env.VITE_CONTACT_LINKEDIN}
+          x={import.meta.env.VITE_CONTACT_X}
+        />
       </footer>
       <button type="button" className="sound" aria-label="Sound effects"
         aria-pressed={enabled} onClick={toggleSound}>

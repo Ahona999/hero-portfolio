@@ -1,75 +1,19 @@
-# React + TypeScript + Vite
+﻿# Ahona’s portfolio hero
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Run `npm ci` and `npm run dev` for local development. Run `npm run lint` and `npm run build` before publishing. Use `npm run preview` to inspect the production build.
 
-Currently, two official plugins are available:
+## Framer
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Copy [PortfolioHero.tsx](framer/PortfolioHero.tsx) into a Framer code file. Select the instance and use the right-hand property panel. Set width to Fill and height to Fit Content. See the [integration guide](framer/README.md) for asset paths and preview checks.
 
-## React Compiler
+| Property | Standalone build variable | Value |
+| --- | --- | --- |
+| Selected work | VITE_WORK_URL | Page, section or URL |
+| Résumé | VITE_RESUME_URL | Public document URL |
+| Email | VITE_CONTACT_EMAIL | Email address without mailto |
+| LinkedIn | VITE_CONTACT_LINKEDIN | Profile URL |
+| X | VITE_CONTACT_X | Profile URL |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Say hello always opens the contact popover. Empty destinations remain inactive. For the standalone app, copy .env.example to .env.local and restart Vite after edits. Production values must be available at build time. All five values are public. Framer settings are independent.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+Other controls include Asset base, Allow audio, Full screen, Font family, Background, Heading, Body, Navigation, Title size, Body size, Body weight, Title weight, Line height, Paragraph gap, Footer gap, Max width, Top padding, Bottom padding and both gradient colors for computer, robotics, code, Chinese food, music and dog.

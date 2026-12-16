@@ -1,0 +1,77 @@
+.contact-trigger, .contact-close {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #222;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.contact-panel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: min(320px, 100% - 24px);
+  padding: 20px;
+  overflow: auto;
+  border: 1px solid #e8e8e8;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 32px #0000000d, 0 2px 6px #00000008;
+  font: 400 14px/1.5 Inter, sans-serif;
+  letter-spacing: -.015em;
+  color: #191919;
+  transform-origin: bottom center;
+}
+.contact-panel h2 { margin: 0; font-size: 19px; letter-spacing: -.035em; font-weight: 600; }
+.contact-panel h2 span { display: inline-block; transform-origin: 75% 85%; }
+.contact-panel p { margin: 6px 0 12px; color: #777; text-wrap: pretty; }
+.contact-panel svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.contact-close {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #777;
+  border-radius: 50%;
+}
+.contact-panel a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: 9px;
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+}
+.contact-panel a[aria-disabled] { cursor: not-allowed; }
+.contact-panel a svg:last-child { margin-left: auto; color: #777; width: 15px; }
+.contact-panel :is(a, button):is(:hover, :focus-visible) { background: #f6f6f6; }
+.contact-signoff { margin-top: 12px; padding-top: 14px; border-top: 1px solid #eee; color: #777; font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) {
+  .contact-panel:popover-open { animation: contact-enter 220ms ease-out; }
+  .contact-panel:popover-open h2 span { animation: contact-wave 850ms 150ms ease-in-out; }
+  .contact-panel :is(a, button) { transition: background-color 150ms; }
+}
+@keyframes contact-enter {
+  from { opacity: 0; transform: translateY(6px) scale(.98); }
+}
+@keyframes contact-wave {
+  25%, 65% { transform: rotate(14deg); }
+  45%, 85% { transform: rotate(-6deg); }
+}

@@ -61,7 +61,7 @@ footer {
   font-size: clamp(15px, 2vw, 17px);
   letter-spacing: -.015em;
 }
-footer span { color: #222; }
+footer > a { color: #222; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .word[aria-pressed=true] span { animation: none; }
 }
